@@ -27,3 +27,7 @@ This is a file-integrity utility, not a signed attestation or proof of scientifi
 ```
 
 MIT licensed. Issues and reproducible bug reports welcome.
+
+## Source and security
+
+The source code, tests and MIT license are publicly available in this repository. No separate executable installer is required for the documented source-based workflow. Review [SECURITY.md](SECURITY.md) for the program's access and security limitations. Run the test suite locally before use; independent security review has not been established.
