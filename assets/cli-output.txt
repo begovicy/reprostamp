@@ -1,0 +1,8 @@
+$ python reprostamp.py verify data manifest.json
+{
+  "added": [],
+  "missing": [],
+  "changed": []
+}
+
+Exit code: 0

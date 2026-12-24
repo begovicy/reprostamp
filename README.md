@@ -39,3 +39,9 @@ The source code, tests and MIT license are publicly available in this repository
 ## Manifest integrity (0.2)
 
 The `diff BEFORE AFTER` command compares two existing manifests without reading the original dataset. Invalid entries and duplicate JSON keys are rejected. File identity, size and timestamp checks detect many concurrent changes while hashing, but do not provide a filesystem snapshot or protection against an adversary. Manifest creation uses a temporary file and exclusive hard-link publication: it requires a filesystem supporting hard links, never overwrites an existing destination, and does not guarantee power-loss durability. Windows reparse points and symbolic links are rejected during directory traversal. Use stable, trusted input directories. Manifest hashes establish content equality, not authenticity or malware-free status.
+
+## Actual command-line output
+
+![Captured output from a real execution of the CLI](assets/cli-preview.png)
+
+This image renders an excerpt of actual output, not a separate graphical interface. [Full captured output](assets/cli-output.txt) · [Reproduction script and example fixtures](https://github.com/begovicy/begovicy/blob/main/tools/capture_cli.py). The capture uses public or fabricated example inputs; temporary directory paths are redacted.
