@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/cover.png" width="100%" alt="reprostamp research project cover" />
+</p>
+
 # reprostamp
 
 **Make research artifacts independently verifiable.**
