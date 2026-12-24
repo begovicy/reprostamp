@@ -31,3 +31,7 @@ MIT licensed. Issues and reproducible bug reports welcome.
 ## Source and security
 
 The source code, tests and MIT license are publicly available in this repository. No separate executable installer is required for the documented source-based workflow. Review [SECURITY.md](SECURITY.md) for the program's access and security limitations. Run the test suite locally before use; independent security review has not been established.
+
+## Manifest integrity (0.2)
+
+The `diff BEFORE AFTER` command compares two existing manifests without reading the original dataset. Invalid entries and duplicate JSON keys are rejected. File identity, size and timestamp checks detect many concurrent changes while hashing, but do not provide a filesystem snapshot or protection against an adversary. Manifest creation uses a temporary file and exclusive hard-link publication: it requires a filesystem supporting hard links, never overwrites an existing destination, and does not guarantee power-loss durability. Windows reparse points and symbolic links are rejected during directory traversal. Use stable, trusted input directories. Manifest hashes establish content equality, not authenticity or malware-free status.
