@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="assets/cover.png" width="100%" alt="reprostamp research project cover" />
-</p>
-
 # reprostamp
 
 **Make research artifacts independently verifiable.**
@@ -40,8 +36,6 @@ The source code, tests and MIT license are publicly available in this repository
 
 The `diff BEFORE AFTER` command compares two existing manifests without reading the original dataset. Invalid entries and duplicate JSON keys are rejected. File identity, size and timestamp checks detect many concurrent changes while hashing, but do not provide a filesystem snapshot or protection against an adversary. Manifest creation uses a temporary file and exclusive hard-link publication: it requires a filesystem supporting hard links, never overwrites an existing destination, and does not guarantee power-loss durability. Windows reparse points and symbolic links are rejected during directory traversal. Use stable, trusted input directories. Manifest hashes establish content equality, not authenticity or malware-free status.
 
-## Actual command-line output
+## Example output
 
-![Captured output from a real execution of the CLI](assets/cli-preview.png)
-
-This image renders an excerpt of actual output, not a separate graphical interface. [Full captured output](assets/cli-output.txt) · [Reproduction script and example fixtures](https://github.com/begovicy/begovicy/blob/main/tools/capture_cli.py). The capture uses public or fabricated example inputs; temporary directory paths are redacted.
+[Captured CLI output](assets/cli-output.txt) from the documented example. [Reproduction script](https://github.com/begovicy/begovicy/blob/main/tools/capture_cli.py).
