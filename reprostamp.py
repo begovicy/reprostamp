@@ -100,6 +100,17 @@ def compare(expected, actual):
         "changed":sorted(k for k in before.keys()&after.keys() if before[k]!=after[k]),
     }
 
+def compare_summary(expected,actual):
+    changes=compare(expected,actual)
+    before=expected["files"];after=actual["files"]
+    added=sum(after[k]["bytes"] for k in changes["added"])
+    removed=sum(before[k]["bytes"] for k in changes["missing"])
+    delta=sum(after[k]["bytes"]-before[k]["bytes"] for k in changes["changed"])
+    return {"counts":{**{k:len(v) for k,v in changes.items()},
+                      "unchanged":len(before)-len(changes["missing"])-len(changes["changed"])},
+            "added_bytes":added,"removed_bytes":removed,"changed_bytes_delta":delta,
+            "net_bytes":added-removed+delta}
+
 def write_manifest(path, data):
     # Publish only a complete file. Hard-link publication is exclusive and atomic
     # on filesystems that support hard links; never fall back to overwriting.
@@ -128,11 +139,13 @@ def main(argv=None):
     diff=sub.add_parser("diff")
     diff.add_argument("before",type=Path)
     diff.add_argument("after",type=Path)
+    diff.add_argument("--summary",action="store_true")
     args = parser.parse_args(argv)
     try:
         if args.command=="diff":
-            changes=compare(load_manifest(args.before),load_manifest(args.after))
-            print(json.dumps(changes,indent=2))
+            before,after=load_manifest(args.before),load_manifest(args.after)
+            changes=compare(before,after)
+            print(json.dumps({"changes":changes,"summary":compare_summary(before,after)} if args.summary else changes,indent=2))
             return int(any(changes.values()))
         if args.manifest.is_symlink():
             raise ValueError("manifest must not be a symlink")

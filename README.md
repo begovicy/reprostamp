@@ -49,3 +49,7 @@ The `diff BEFORE AFTER` command compares two existing manifests without reading 
 ## Example output
 
 [Captured CLI output](assets/cli-output.txt) from the documented example. [Reproduction script](https://github.com/begovicy/begovicy/blob/main/tools/capture_cli.py).
+
+### Analysis extension
+
+Use diff BEFORE AFTER --summary for added/removed bytes, changed-file size delta, net change and exact file counts. Default diff JSON is unchanged.
