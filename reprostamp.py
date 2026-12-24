@@ -10,25 +10,40 @@ from pathlib import Path
 import sys
 
 VERSION = 1
-RELEASE = '0.2.0'
+RELEASE = '0.2.1'
 SHA256 = re.compile(r'^[0-9a-f]{64}$')
 
 def stamp(st):
     return (st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
 
+def same_file_across_apis(path_stat, fd_stat):
+    # CPython #157671: Windows stat/lstat and fstat can report different
+    # meanings for ctime. Compare ctime only within each API on Windows.
+    if not stat.S_ISREG(path_stat.st_mode) or not stat.S_ISREG(fd_stat.st_mode):
+        return False
+    if getattr(path_stat,"st_file_attributes",0) & 1024:
+        return False
+    if os.name == "nt":
+        return stamp(path_stat)[:4] == stamp(fd_stat)[:4]
+    return stamp(path_stat) == stamp(fd_stat)
+
 def digest(path):
     h = hashlib.sha256()
     size = 0
     before = path.lstat()
-    if not stat.S_ISREG(before.st_mode):
+    if not stat.S_ISREG(before.st_mode) or getattr(before,"st_file_attributes",0) & 1024:
         raise ValueError("not a regular file")
     with path.open("rb") as stream:
-        if stamp(os.fstat(stream.fileno())) != stamp(before):
+        opened = os.fstat(stream.fileno())
+        if not same_file_across_apis(before, opened):
             raise ValueError("file changed before reading")
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             h.update(chunk)
             size += len(chunk)
-        if stamp(os.fstat(stream.fileno())) != stamp(before) or stamp(path.lstat()) != stamp(before) or size != before.st_size:
+        ended = os.fstat(stream.fileno())
+        after = path.lstat()
+        if (stamp(ended) != stamp(opened) or stamp(after) != stamp(before)
+                or not same_file_across_apis(after, ended) or size != before.st_size):
             raise ValueError("file changed while reading")
     return {"sha256": h.hexdigest(), "bytes": size}
 
