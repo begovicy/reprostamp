@@ -111,6 +111,28 @@ def compare_summary(expected,actual):
             "added_bytes":added,"removed_bytes":removed,"changed_bytes_delta":delta,
             "net_bytes":added-removed+delta}
 
+def move_candidates(expected,actual):
+    """Identify unique equal-content pairs among missing and added paths only."""
+    changes=compare(expected,actual)
+    def group(manifest,paths):
+        groups={}
+        for path in paths:
+            entry=manifest["files"][path]
+            groups.setdefault((entry["sha256"],entry["bytes"]),[]).append(path)
+        return groups
+    before=group(expected,changes["missing"])
+    after=group(actual,changes["added"])
+    matches=[];ambiguous=0
+    for key in sorted(before.keys() & after.keys()):
+        a,b=before[key],after[key]
+        if len(a)==len(b)==1:
+            matches.append({"before":a[0],"after":b[0],"bytes":key[1]})
+        else:ambiguous+=1
+    matches.sort(key=lambda m:(m["before"],m["after"]))
+    return {"unique_matches":matches,"ambiguous_groups":ambiguous,
+            "unmatched_missing":len(changes["missing"])-len(matches),
+            "unmatched_added":len(changes["added"])-len(matches)}
+
 def write_manifest(path, data):
     # Publish only a complete file. Hard-link publication is exclusive and atomic
     # on filesystems that support hard links; never fall back to overwriting.
@@ -140,12 +162,16 @@ def main(argv=None):
     diff.add_argument("before",type=Path)
     diff.add_argument("after",type=Path)
     diff.add_argument("--summary",action="store_true")
+    diff.add_argument("--moves",action="store_true",help="report possible equal-content moves")
     args = parser.parse_args(argv)
     try:
         if args.command=="diff":
             before,after=load_manifest(args.before),load_manifest(args.after)
             changes=compare(before,after)
-            print(json.dumps({"changes":changes,"summary":compare_summary(before,after)} if args.summary else changes,indent=2))
+            report={"changes":changes} if args.summary or args.moves else changes
+            if args.summary:report["summary"]=compare_summary(before,after)
+            if args.moves:report["move_candidates"]=move_candidates(before,after)
+            print(json.dumps(report,indent=2))
             return int(any(changes.values()))
         if args.manifest.is_symlink():
             raise ValueError("manifest must not be a symlink")

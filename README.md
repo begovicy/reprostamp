@@ -53,3 +53,5 @@ The `diff BEFORE AFTER` command compares two existing manifests without reading 
 ### Analysis extension
 
 Use diff BEFORE AFTER --summary for added/removed bytes, changed-file size delta, net change and exact file counts. Default diff JSON is unchanged.
+
+Use diff BEFORE AFTER --summary --moves to show byte accounting and possible content moves. Only a unique missing/added pair with equal SHA-256 and byte size is suggested; ambiguous groups remain unmatched. Equal content does not prove that a rename occurred. The exit status still reflects all raw changes.

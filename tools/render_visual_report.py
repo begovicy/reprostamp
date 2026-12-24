@@ -65,18 +65,25 @@ def run(args,codes=(0,)):
 
 
 def main():
-    from reprostamp import snapshot,compare,write_manifest,load_manifest
+    from reprostamp import snapshot,compare,compare_summary,move_candidates,write_manifest,load_manifest
     with TemporaryDirectory() as td:
         root=Path(td)/'dataset';root.mkdir()
         (root/'a.txt').write_text('synthetic A',encoding='utf-8')
         (root/'b.txt').write_text('synthetic B',encoding='utf-8')
+        (root/'old.txt').write_text('possible rename',encoding='utf-8')
         first=snapshot(root);manifest=Path(td)/'manifest.json';write_manifest(manifest,first)
         same=compare(load_manifest(manifest),snapshot(root));assert not any(same.values())
         (root/'b.txt').write_text('changed synthetic B',encoding='utf-8');(root/'c.txt').write_text('new',encoding='utf-8')
-        changed=compare(load_manifest(manifest),snapshot(root));assert changed['added']==['c.txt'] and changed['changed']==['b.txt']
+        (root/'old.txt').rename(root/'new.txt')
+        current=snapshot(root)
+        changed=compare(load_manifest(manifest),current);assert changed['added']==['c.txt','new.txt'] and changed['changed']==['b.txt']
+        summary=compare_summary(first,current);moves=move_candidates(first,current)
+        assert moves['unique_matches'][0]['before']=='old.txt' and moves['unique_matches'][0]['after']=='new.txt'
         render('Artifact integrity','Record and verify fabricated local files',[
          ('Manifest created',[('Files',len(first['files'])),('Algorithm',first['algorithm']),('a.txt digest prefix',first['files']['a.txt']['sha256'][:20])]),
          ('Unchanged verification',[(k,len(v)) for k,v in same.items()]),
-         ('Changed dataset',[(k,', '.join(v) or 'None') for k,v in changed.items()])],
+         ('Changed dataset',[(k,', '.join(v) or 'None') for k,v in changed.items()]),
+         ('Byte accounting',[('Added bytes',summary['added_bytes']),('Removed bytes',summary['removed_bytes']),('Modified bytes delta',summary['changed_bytes_delta']),('Net bytes',summary['net_bytes'])]),
+         ('Possible content moves',[('Unique matching pairs',len(moves['unique_matches'])),('Before',moves['unique_matches'][0]['before']),('After',moves['unique_matches'][0]['after']),('Ambiguous groups',moves['ambiguous_groups'])])],
          'Actual SHA-256 manifest comparison / synthetic files / integrity is not authenticity')
 if __name__=='__main__':main()
